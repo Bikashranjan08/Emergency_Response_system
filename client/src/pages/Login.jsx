@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Siren, Mail, Lock, ArrowRight, ShieldAlert } from 'lucide-react';
+import { Siren, Mail, Lock, ArrowRight, Shield, User, Truck, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [role, setRole] = useState('');
+    const [secretKey, setSecretKey] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showSecretKey, setShowSecretKey] = useState(false);
     const { login } = useAuth();
     const navigate = useNavigate();
 
@@ -14,7 +18,7 @@ const Login = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            const user = await login(email, password);
+            const user = await login(email, password, role === 'ADMIN' ? secretKey : undefined);
             const routes = { USER: '/citizen', ADMIN: '/admin', PROVIDER: '/provider' };
             navigate(routes[user.role] || '/');
         } catch {
@@ -23,6 +27,12 @@ const Login = () => {
             setLoading(false);
         }
     };
+
+    const roles = [
+        { value: 'USER', label: 'Citizen', icon: User, color: 'border-blue-500 bg-blue-500/10 text-blue-400' },
+        { value: 'ADMIN', label: 'Admin', icon: Shield, color: 'border-purple-500 bg-purple-500/10 text-purple-400' },
+        { value: 'PROVIDER', label: 'Responder', icon: Truck, color: 'border-emerald-500 bg-emerald-500/10 text-emerald-400' },
+    ];
 
     return (
         <div className="min-h-screen bg-dark-900 flex items-center justify-center px-4 relative overflow-hidden">
@@ -45,6 +55,8 @@ const Login = () => {
                 {/* Form */}
                 <div className="glass rounded-2xl p-8">
                     <form onSubmit={handleSubmit} className="space-y-5">
+
+                        {/* Email */}
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
                             <div className="relative">
@@ -61,21 +73,81 @@ const Login = () => {
                             </div>
                         </div>
 
+                        {/* Password */}
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
                             <div className="relative">
                                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
                                 <input
                                     id="login-password"
-                                    type="password"
+                                    type={showPassword ? 'text' : 'password'}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full pl-11 pr-4 py-3 bg-dark-800 border border-dark-500 rounded-xl text-white placeholder-gray-500 focus:border-emergency-red focus:ring-1 focus:ring-emergency-red outline-none transition-all"
+                                    className="w-full pl-11 pr-11 py-3 bg-dark-800 border border-dark-500 rounded-xl text-white placeholder-gray-500 focus:border-emergency-red focus:ring-1 focus:ring-emergency-red outline-none transition-all"
                                     placeholder="••••••••"
                                     required
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors"
+                                >
+                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
                             </div>
                         </div>
+
+                        {/* Role Selection */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                                Logging in as <span className="text-gray-500 font-normal">(optional — required for Admin)</span>
+                            </label>
+                            <div className="grid grid-cols-3 gap-2">
+                                {roles.map(r => (
+                                    <button
+                                        key={r.value}
+                                        type="button"
+                                        onClick={() => setRole(prev => prev === r.value ? '' : r.value)}
+                                        className={`p-3 rounded-xl border-2 transition-all flex flex-col items-center gap-1 ${role === r.value
+                                            ? r.color
+                                            : 'border-dark-500 bg-dark-800 text-gray-400 hover:border-dark-400'
+                                            }`}
+                                    >
+                                        <r.icon className="w-5 h-5" />
+                                        <span className="text-xs font-medium">{r.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Admin Secret Key — only when Admin role selected */}
+                        {role === 'ADMIN' && (
+                            <div className="animate-slide-in">
+                                <label className="block text-sm font-medium text-purple-300 mb-1.5">
+                                    🔐 Admin Secret Key
+                                </label>
+                                <div className="relative">
+                                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-purple-500" />
+                                    <input
+                                        id="login-secret-key"
+                                        type={showSecretKey ? 'text' : 'password'}
+                                        value={secretKey}
+                                        onChange={(e) => setSecretKey(e.target.value)}
+                                        className="w-full pl-11 pr-11 py-3 bg-dark-800 border border-purple-500/50 rounded-xl text-white placeholder-gray-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all"
+                                        placeholder="Enter admin secret key"
+                                        required
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowSecretKey(!showSecretKey)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500/70 hover:text-purple-400 transition-colors"
+                                    >
+                                        {showSecretKey ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                    </button>
+                                </div>
+                                <p className="text-xs text-purple-400/70 mt-1">Required to authenticate as Admin.</p>
+                            </div>
+                        )}
 
                         <button
                             id="login-submit"

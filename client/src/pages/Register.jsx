@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Siren, Mail, Lock, User, Phone, ArrowRight, Shield, Truck, Flame } from 'lucide-react';
+import { Siren, Mail, Lock, User, Phone, ArrowRight, Shield, Truck, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -12,7 +12,10 @@ const Register = () => {
         role: 'USER',
         serviceType: 'POLICE'
     });
+    const [secretKey, setSecretKey] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showSecretKey, setShowSecretKey] = useState(false);
     const { register } = useAuth();
     const navigate = useNavigate();
 
@@ -26,6 +29,7 @@ const Register = () => {
         try {
             const payload = { ...formData };
             if (payload.role !== 'PROVIDER') delete payload.serviceType;
+            if (payload.role === 'ADMIN') payload.secretKey = secretKey;
             const user = await register(payload);
             const routes = { USER: '/citizen', ADMIN: '/admin', PROVIDER: '/provider' };
             navigate(routes[user.role] || '/');
@@ -38,7 +42,7 @@ const Register = () => {
 
     const roles = [
         { value: 'USER', label: 'Citizen', icon: User, color: 'border-blue-500 bg-blue-500/10 text-blue-400' },
-        { value: 'ADMIN', label: 'Dispatcher', icon: Shield, color: 'border-purple-500 bg-purple-500/10 text-purple-400' },
+        { value: 'ADMIN', label: 'Admin', icon: Shield, color: 'border-purple-500 bg-purple-500/10 text-purple-400' },
         { value: 'PROVIDER', label: 'Responder', icon: Truck, color: 'border-emerald-500 bg-emerald-500/10 text-emerald-400' },
     ];
 
@@ -113,14 +117,21 @@ const Register = () => {
                                 <input
                                     id="register-password"
                                     name="password"
-                                    type="password"
+                                    type={showPassword ? 'text' : 'password'}
                                     value={formData.password}
                                     onChange={handleChange}
-                                    className="w-full pl-11 pr-4 py-2.5 bg-dark-800 border border-dark-500 rounded-xl text-white placeholder-gray-500 focus:border-emergency-red focus:ring-1 focus:ring-emergency-red outline-none transition-all"
+                                    className="w-full pl-11 pr-11 py-2.5 bg-dark-800 border border-dark-500 rounded-xl text-white placeholder-gray-500 focus:border-emergency-red focus:ring-1 focus:ring-emergency-red outline-none transition-all"
                                     placeholder="Min 6 characters"
                                     minLength={6}
                                     required
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors"
+                                >
+                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
                             </div>
                         </div>
 
@@ -182,6 +193,36 @@ const Register = () => {
                                         </button>
                                     ))}
                                 </div>
+                            </div>
+                        )}
+
+                        {/* Admin Secret Key (only for Admin) */}
+                        {formData.role === 'ADMIN' && (
+                            <div className="animate-slide-in">
+                                <label className="block text-sm font-medium text-purple-300 mb-1.5">
+                                    🔐 Admin Secret Key
+                                </label>
+                                <div className="relative">
+                                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-purple-500" />
+                                    <input
+                                        id="register-secret-key"
+                                        name="secretKey"
+                                        type={showSecretKey ? 'text' : 'password'}
+                                        value={secretKey}
+                                        onChange={(e) => setSecretKey(e.target.value)}
+                                        className="w-full pl-11 pr-11 py-2.5 bg-dark-800 border border-purple-500/50 rounded-xl text-white placeholder-gray-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all"
+                                        placeholder="Enter admin secret key"
+                                        required
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowSecretKey(!showSecretKey)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500/70 hover:text-purple-400 transition-colors"
+                                    >
+                                        {showSecretKey ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                    </button>
+                                </div>
+                                <p className="text-xs text-purple-400/70 mt-1">Required for all Admin accounts. Contact your system administrator.</p>
                             </div>
                         )}
 

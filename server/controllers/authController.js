@@ -2,6 +2,9 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Provider = require('../models/Provider');
 
+// Constant Admin Secret Key
+const ADMIN_SECRET_KEY = 'Main_Admin_01';
+
 // Generate JWT
 const generateToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -11,7 +14,14 @@ const generateToken = (id) => {
 // @route   POST /api/auth/register
 exports.register = async (req, res, next) => {
     try {
-        const { name, email, password, phone, role, serviceType } = req.body;
+        const { name, email, password, phone, role, serviceType, secretKey } = req.body;
+
+        // Validate Admin secret key
+        if (role === 'ADMIN') {
+            if (!secretKey || secretKey !== ADMIN_SECRET_KEY) {
+                return res.status(403).json({ success: false, message: 'Invalid Admin secret key. Registration denied.' });
+            }
+        }
 
         // Check if user exists
         const existingUser = await User.findOne({ email });
@@ -52,7 +62,7 @@ exports.register = async (req, res, next) => {
 // @route   POST /api/auth/login
 exports.login = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, secretKey } = req.body;
 
         if (!email || !password) {
             return res.status(400).json({ success: false, message: 'Please provide email and password.' });
@@ -66,6 +76,13 @@ exports.login = async (req, res, next) => {
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
             return res.status(401).json({ success: false, message: 'Invalid credentials.' });
+        }
+
+        // Validate Admin secret key on login
+        if (user.role === 'ADMIN') {
+            if (!secretKey || secretKey !== ADMIN_SECRET_KEY) {
+                return res.status(403).json({ success: false, message: 'Invalid Admin secret key. Access denied.' });
+            }
         }
 
         const token = generateToken(user._id);
