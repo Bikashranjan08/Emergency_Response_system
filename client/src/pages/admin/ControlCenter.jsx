@@ -156,7 +156,7 @@ const ControlCenter = () => {
     };
 
     // Build provider map markers
-    const mapMarkers = providers
+    const providerMarkers = providers
         .filter(p => p.status !== 'OFFLINE')
         .map(p => {
             const loc = providerLocations[p._id] || p.lastKnownLocation;
@@ -172,6 +172,25 @@ const ControlCenter = () => {
             };
         })
         .filter(m => m.lat !== 0 && m.lng !== 0);
+
+    // Build incident/victim map markers
+    const incidentMarkers = incidents
+        .filter(i => !['COMPLETED', 'REJECTED'].includes(i.status))
+        .map(i => {
+            return {
+                id: `inc-${i._id}`,
+                lat: i.location?.lat || 0,
+                lng: i.location?.lng || 0,
+                icon: ICONS.user,
+                popup: {
+                    title: `🆘 Victim: ${i.userId?.name || 'Citizen'}`,
+                    subtitle: `Status: ${i.status} - ${i.type} Needed`
+                }
+            };
+        })
+        .filter(m => m.lat !== 0 && m.lng !== 0);
+
+    const allMapMarkers = [...providerMarkers, ...incidentMarkers];
 
     // Stats
     const stats = {
@@ -348,7 +367,7 @@ const ControlCenter = () => {
                     <MapComponent
                         center={[19.3616, 84.8717]}
                         zoom={13}
-                        markers={mapMarkers}
+                        markers={allMapMarkers}
                         style={{ height: '400px' }}
                     />
                 </div>
