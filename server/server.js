@@ -54,6 +54,11 @@ const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
     await connectDB();
+    
+    // Seed dummy providers automatically directly on server startup
+    const seedDummyProviders = require('./seedDatabase');
+    await seedDummyProviders();
+
     server.listen(PORT, () => {
         console.log(`\n🚨 ERS Server running on port ${PORT}`);
         console.log(`📡 Socket.io ready`);

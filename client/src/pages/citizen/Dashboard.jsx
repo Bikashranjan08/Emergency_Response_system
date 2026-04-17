@@ -337,7 +337,7 @@ const CitizenDashboard = () => {
                                                 )}
                                             </div>
                                             <MapComponent
-                                                center={inc.location ? [inc.location.lat, inc.location.lng] : [20.5937, 78.9629]}
+                                                center={inc.location ? [inc.location.lat, inc.location.lng] : [19.3616, 84.8717]}
                                                 zoom={14}
                                                 markers={markers}
                                                 style={{ height: '320px', borderRadius: '0 0 16px 16px' }}

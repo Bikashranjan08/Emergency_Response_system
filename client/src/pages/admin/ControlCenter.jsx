@@ -346,8 +346,8 @@ const ControlCenter = () => {
                         Global Provider Map
                     </h2>
                     <MapComponent
-                        center={[20.5937, 78.9629]}
-                        zoom={5}
+                        center={[19.3616, 84.8717]}
+                        zoom={13}
                         markers={mapMarkers}
                         style={{ height: '400px' }}
                     />

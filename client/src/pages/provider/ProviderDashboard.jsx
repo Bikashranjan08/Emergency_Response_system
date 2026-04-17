@@ -328,7 +328,7 @@ const ProviderDashboard = () => {
                         {/* Map */}
                         <div className="mt-4">
                             <MapComponent
-                                center={activeIncident ? [activeIncident.location.lat, activeIncident.location.lng] : [20.5937, 78.9629]}
+                                center={activeIncident ? [activeIncident.location.lat, activeIncident.location.lng] : [19.3616, 84.8717]}
                                 zoom={14}
                                 markers={mapMarkers}
                                 style={{ height: '300px' }}
